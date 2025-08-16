@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "ollama-ai-provider": "^1.2.0",
+    "task-master-ai": "^0.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0"
+  }
+}

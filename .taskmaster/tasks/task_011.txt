@@ -1,0 +1,55 @@
+# Task ID: 11
+# Title: Setup Project Repository
+# Status: in-progress
+# Dependencies: None
+# Priority: high
+# Description: Create a new repository for the Ollama Hub project using Git. Initialize the repository with a README file and set up remote tracking.
+# Details:
+Use GitHub or GitLab to create a new repository. Initialize the repository with a basic README file that includes project information, such as the project name, description, and contributors. Set up remote tracking by adding a remote URL for the repository.
+
+# Test Strategy:
+Verify that the repository is created successfully and can be cloned from the remote URL.
+
+# Subtasks:
+## 1. Initialize Git repository [pending]
+### Dependencies: None
+### Description: Run `git init` in the project root if not already a repo.
+### Details:
+
+
+## 2. Create README.md [pending]
+### Dependencies: None
+### Description: Add a concise project overview and quickstart instructions.
+### Details:
+
+
+## 3. Add .gitignore [pending]
+### Dependencies: None
+### Description: Add/update .gitignore for Node/PNPM/Taskmaster/VSCode/OS files.
+### Details:
+
+
+## 4. Initial commit [pending]
+### Dependencies: None
+### Description: Stage all appropriate files and create the first commit.
+### Details:
+
+
+## 5. Create branches [pending]
+### Dependencies: None
+### Description: Ensure `main` exists and create `develop` branch.
+### Details:
+
+
+## 6. Configure remote origin [pending]
+### Dependencies: None
+### Description: Set `origin` to the provided repository URL.
+### Details:
+
+
+## 7. Push branches [pending]
+### Dependencies: None
+### Description: Push `main` and `develop` to origin with upstreams.
+### Details:
+
+

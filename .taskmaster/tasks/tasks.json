@@ -1,0 +1,213 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 11,
+        "title": "Setup Project Repository",
+        "description": "Create a new repository for the Ollama Hub project using Git. Initialize the repository with a README file and set up remote tracking.",
+        "details": "Use GitHub or GitLab to create a new repository. Initialize the repository with a basic README file that includes project information, such as the project name, description, and contributors. Set up remote tracking by adding a remote URL for the repository.",
+        "testStrategy": "Verify that the repository is created successfully and can be cloned from the remote URL.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "in-progress",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize Git repository",
+            "description": "Run `git init` in the project root if not already a repo.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 2,
+            "title": "Create README.md",
+            "description": "Add a concise project overview and quickstart instructions.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 3,
+            "title": "Add .gitignore",
+            "description": "Add/update .gitignore for Node/PNPM/Taskmaster/VSCode/OS files.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 4,
+            "title": "Initial commit",
+            "description": "Stage all appropriate files and create the first commit.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 5,
+            "title": "Create branches",
+            "description": "Ensure `main` exists and create `develop` branch.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 6,
+            "title": "Configure remote origin",
+            "description": "Set `origin` to the provided repository URL.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 7,
+            "title": "Push branches",
+            "description": "Push `main` and `develop` to origin with upstreams.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Set Up Development Environment",
+        "description": "Install required dependencies, including FastAPI, Redis, PostgreSQL, psutil, nvidia-smi, and Tailscale. Set up the development environment with a virtual machine or containerization using Docker.",
+        "details": "Use pip to install the required dependencies. Install Docker and set up a new project directory for the Ollama Hub project. Create a Dockerfile to build the image for the project.",
+        "testStrategy": "Verify that all dependencies are installed correctly and can be imported successfully.",
+        "priority": "high",
+        "dependencies": [
+          11
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Install Python and FastAPI stack",
+            "description": "Ensure Python 3.11+ installed. Create venv. Install FastAPI and Uvicorn.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 12
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "Implement Node Registration",
+        "description": "Create a new endpoint for node registration using FastAPI. Handle incoming requests from nodes and store their information in Redis.",
+        "details": "Use the FastAPI framework to create a new endpoint for node registration. Implement authentication and authorization mechanisms to ensure that only authorized nodes can register with the system.",
+        "testStrategy": "Verify that nodes can register successfully and their information is stored correctly in Redis.",
+        "priority": "high",
+        "dependencies": [
+          12
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Implement Node Metrics Collection",
+        "description": "Create a new endpoint for collecting node metrics using FastAPI. Handle incoming requests from nodes and store their metrics in PostgreSQL.",
+        "details": "Use the FastAPI framework to create a new endpoint for collecting node metrics. Implement authentication and authorization mechanisms to ensure that only authorized nodes can send metrics to the system.",
+        "testStrategy": "Verify that nodes can send metrics successfully and they are stored correctly in PostgreSQL.",
+        "priority": "high",
+        "dependencies": [
+          13
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Implement Load Balancing",
+        "description": "Create a new endpoint for load balancing using FastAPI. Handle incoming requests from clients and distribute them across available nodes.",
+        "details": "Use the FastAPI framework to create a new endpoint for load balancing. Implement authentication and authorization mechanisms to ensure that only authorized clients can send requests to the system.",
+        "testStrategy": "Verify that load balancing is implemented correctly and requests are distributed evenly across available nodes.",
+        "priority": "high",
+        "dependencies": [
+          14
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 16,
+        "title": "Implement Web Panel",
+        "description": "Create a new web panel using React and Tailwind. Implement authentication and authorization mechanisms to ensure that only authorized users can access the panel.",
+        "details": "Use the Create React App template to create a new web panel. Implement authentication and authorization mechanisms using FastAPI and Redis.",
+        "testStrategy": "Verify that the web panel is implemented correctly and users can access it successfully.",
+        "priority": "high",
+        "dependencies": [
+          15
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 17,
+        "title": "Implement Model Management",
+        "description": "Create a new endpoint for model management using FastAPI. Handle incoming requests from administrators and store model information in PostgreSQL.",
+        "details": "Use the FastAPI framework to create a new endpoint for model management. Implement authentication and authorization mechanisms to ensure that only authorized administrators can manage models.",
+        "testStrategy": "Verify that model management is implemented correctly and models are stored successfully in PostgreSQL.",
+        "priority": "high",
+        "dependencies": [
+          16
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 18,
+        "title": "Implement Logging and Alerting",
+        "description": "Create a new endpoint for logging and alerting using FastAPI. Handle incoming requests from nodes and store log information in PostgreSQL.",
+        "details": "Use the FastAPI framework to create a new endpoint for logging and alerting. Implement authentication and authorization mechanisms to ensure that only authorized nodes can send logs to the system.",
+        "testStrategy": "Verify that logging and alerting are implemented correctly and logs are stored successfully in PostgreSQL.",
+        "priority": "high",
+        "dependencies": [
+          17
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 19,
+        "title": "Implement Rate Limiting",
+        "description": "Create a new endpoint for rate limiting using FastAPI. Handle incoming requests from clients and enforce rate limits.",
+        "details": "Use the FastAPI framework to create a new endpoint for rate limiting. Implement authentication and authorization mechanisms to ensure that only authorized clients can send requests to the system.",
+        "testStrategy": "Verify that rate limiting is implemented correctly and requests are enforced successfully.",
+        "priority": "high",
+        "dependencies": [
+          18
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 20,
+        "title": "Implement Error Handling",
+        "description": "Create a new endpoint for error handling using FastAPI. Handle incoming requests from clients and return error messages.",
+        "details": "Use the FastAPI framework to create a new endpoint for error handling. Implement authentication and authorization mechanisms to ensure that only authorized clients can send requests to the system.",
+        "testStrategy": "Verify that error handling is implemented correctly and error messages are returned successfully.",
+        "priority": "high",
+        "dependencies": [
+          19
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-08-16T07:14:11.207Z",
+      "updated": "2025-08-16T07:57:58.532Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

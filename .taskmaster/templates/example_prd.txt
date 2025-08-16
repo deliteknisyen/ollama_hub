@@ -1,0 +1,195 @@
+# PRD: Dağıtık Ollama Gateway Platformu
+Owner: Murat  
+Date: 2025-08-16  
+Version: 1.0 (detailed)
+
+## 1) Executive summary
+Farklı lokasyonlardaki GPU’ları ve Ollama servislerini merkezi bir VDS üzerinden tek API noktası ile erişilebilir hale getiren bir platform. Gelen istekler GPU durumu, ağ kapasitesi ve model uygunluğuna göre en uygun düğüme yönlendirilir. Web panel üzerinden düğüm yönetimi, metrik izleme ve model kontrolü sağlanır. Amaç: tek noktadan yönetim, performans optimizasyonu, kolay entegrasyon.
+
+## 2) Problem & context
+- Problem: GPU’lar farklı evlerde dağınık, tek bir API noktasına bağlanamıyor.
+- Neden şimdi: Ollama kullanımı artıyor, aynı modeli birçok noktada yönetmek zorlaşıyor.
+- Mevcut durum: Yerel Ollama çalışıyor, fakat dağıtık yönetim ve load balancing yok.
+- Kısıtlar: Ev internet bağlantıları (RTT, bant genişliği), Ollama’nın tek-GPU sınırlaması, güvenlik.
+
+## 3) Goals & KPIs (SMART)
+- G1: 30 gün içinde tüm GPU’ların tek API üzerinden kullanılmasını sağla. KPI: `node_online_count / node_total_count`.
+- G2: Yük dengeleme sonrası P95 yanıt süresi < 2s. KPI: `latency_p95_ms`.
+- G3: Yönetim panelinden model indirme işlemlerinin %100 başarılı olması. KPI: `admin_pull_success_rate`.
+- Anti-goal: Tek isteği birden çok GPU’ya paralel bölmek (kapsam dışı).
+
+## 4) Scope
+- In scope:
+  - Node Agent (PC tarafı) → metrik gönderimi, proxy, komut çalıştırma
+  - Gateway (VDS tarafı) → API uçları, load balancing, auth
+  - Web Panel → düğüm izleme, model yönetimi, istatistikler
+- Out of scope:
+  - Tek isteği GPU’lara bölmek (tensor parallelism)
+  - Çoklu dil desteği (şimdilik sadece Türkçe)
+
+## 5) Users & scenarios
+- Persona: Küçük-orta ölçekli butik operatör / geliştirici
+- Senaryolar:
+  - S0: Yeni node eklemek (PC → Gateway kayıt)
+  - S1: API’ye gelen isteği uygun node’a yönlendirmek
+  - S2: Admin panelden model indirme / silme komutu vermek
+  - S3: Dashboard’ta düğüm metriklerini ve istek istatistiklerini görmek
+  - S4: Node offline olursa otomatik fallback
+
+## 6) User flows
+1) API request flow  
+- Client → Gateway `/v1/chat/completions`  
+- Gateway → en uygun node seçimi  
+- Gateway → Node Agent `/proxy/api/chat`  
+- Node Agent → Ollama → yanıt → Gateway → Client
+
+2) Node registration  
+- Node Agent ilk açıldığında `/nodes/register`  
+- Gateway node’u Redis’e kaydeder  
+- Heartbeat ile canlılık doğrulanır
+
+3) Model management  
+- Admin panel → “Model indir”  
+- Gateway → Node Agent `/command/pull?model=llama3:8b`  
+- Node Agent → `ollama pull llama3:8b`
+
+## 7) Requirements
+### 7.1 Functional (F-*)
+- F-1: Node Agent Ollama sağlık ve metrik bilgisi gönderir.
+- F-2: Gateway en uygun node’u seçip proxy yapar.
+- F-3: API OpenAI uyumlu uç sağlar.
+- F-4: Web panelde düğümler listelenir, metrikler gösterilir.
+- F-5: Admin panelden model indirme/silme komutları verilebilir.
+- F-6: Loglama PostgreSQL’de tutulur (istek, yanıt süresi, seçilen node).
+- F-7: API key ile auth yapılır.
+
+### 7.2 Non-functional (NFR-*)
+- NFR-1: P95 latency < 2s
+- NFR-2: Düğüm heartbeat TTL ≤ 15s
+- NFR-3: TLS / VPN ile şifreli iletişim
+- NFR-4: Rate limit: 20 rps global, 5 rps per-user
+- NFR-5: Dashboard verileri < 5s gecikme ile güncellenmeli
+
+### 7.3 Data & analytics
+- Event’ler:
+  - `node_registered` {node_id, gpu_total}
+  - `node_heartbeat` {node_id, gpu_util, vram_free}
+  - `request_proxied` {req_id, node_id, latency_ms}
+  - `model_pulled` {node_id, model}
+- Dashboard: node uptime, request latency, node load dağılımı
+- Alert: 1 dakikada 3 heartbeat kaybolursa node offline sayılır
+
+## 8) API & data model
+### 8.1 REST Endpoints
+- POST /v1/chat/completions → OpenAI uyumlu
+- POST /nodes/register → Node kayıt
+- POST /nodes/metrics → Node metrik
+- POST /nodes/command → Model pull/remove
+- GET /metrics → Genel metrikler
+- GET /admin/nodes → Node listesi
+
+### 8.2 Model Şemaları
+- Node {
+  id: string,
+  name: string,
+  url: string,
+  gpu_total_vram: number,
+  gpu_free_vram: number,
+  gpu_util: number,
+  cpu_util: number,
+  mem_util: number,
+  upload_mbps: number,
+  rtt_ms: number,
+  active_jobs: number,
+  status: "online" | "offline",
+  lastHeartbeat: Date
+}
+
+- RequestLog {
+  id: string,
+  userId: string,
+  model: string,
+  nodeId: string,
+  latencyMs: number,
+  status: "success" | "error",
+  createdAt: Date
+}
+
+### 8.3 Indexing & performans
+- `nodes.id` unique index
+- `request_logs.userId + createdAt` composite index
+
+## 9) UX & content
+- Web panel: basit, hızlı, mobil uyumlu
+- Dashboard: grafikler (istek sayısı, latency, uptime)
+- Node listesi: tablo + health renkleri (yeşil/sarı/kırmızı)
+- Komut ekranı: model adı gir → buton → Node’a komut gönder
+
+## 10) Acceptance criteria & tests
+- AC-1: API isteği geldiğinde 1.5s içinde yanıt döner
+- AC-2: Node offline olursa 15s içinde sistemden düşer
+- AC-3: Admin panelden model indir komutu Node’da çalışır
+- AC-4: Loglar maskeli PII olmadan saklanır
+- AC-5: Dashboard metrikleri < 5s tazelenir
+
+### 10.1 Gherkin
+Given client `/v1/chat/completions` çağırır  
+When Gateway uygun node seçer  
+Then yanıt < 2s içinde client’a döner  
+
+Given Node 20s boyunca heartbeat göndermez  
+When Gateway kontrol eder  
+Then node offline sayılır  
+
+Given admin “llama3:8b” modelini indirme komutu verir  
+When Node Agent komutu alır  
+Then Ollama üzerinde model başarıyla indirilir  
+
+## 11) Dependencies, assumptions, risks
+- Bağımlılıklar: FastAPI, Redis, PostgreSQL, psutil, nvidia-smi, Tailscale
+- Varsayımlar: Node’lar VPN ile erişilebilir
+- Riskler: Ev internet kesintisi, yüksek RTT, GPU bellek dolması
+- Azaltımlar: Fallback node seçimi, rate limit, log/alert
+
+## 12) Release plan & phasing
+- MVP (2 hafta): Node register + metrics + basic proxy
+- V1 (2 hafta): Web panel + auth + model management
+- V1.1 (opsiyonel): Gelişmiş raporlama, VIP önceliklendirme
+
+## 13) Monitoring & feedback
+- SLO: API error rate < %1, P95 latency < 2s
+- Alert: Node offline > 1dk → Slack/Email
+- Feedback: Operatör geri bildirimleri ile load balancing ağırlıklarını optimize et
+
+## 14) Security & compliance
+- TLS / VPN ile iletişim
+- API key / JWT auth
+- Audit log
+- Data retention: request logları 90 gün, node logları 30 gün
+
+## 15) Error handling & codes
+- NODE_NOT_FOUND (404)
+- UNAUTHORIZED (401)
+- MODEL_NOT_FOUND (404)
+- COMMAND_FAILED (500)
+- RATE_LIMITED (429)
+- INTERNAL (500)
+
+## 16) Implementation notes
+- Redis TTL: node metrics 15s
+- Proxy isteklerinde SSE akışı desteklenecek
+- Idempotency: requestId ile aynı istek tekrarında aynı yanıt
+- Web panel: React + Tailwind, backend API ile konuşur
+
+## 17) Rollout
+- %20 trafik ile canary test
+- Sorun çıkmazsa 24 saat içinde %100 rollout
+- Rollback planı: feature flag ile yeni özellikleri kapat
+
+## 18) Open questions
+- Rate limit değerleri production’da ne olmalı?
+- Model indir komutu başarısız olursa retry politikası?
+- Web panelde node metrikleri için hangi grafik kütüphanesi?
+
+## 19) Changelog
+- 1.0 — 2025-08-16 — Detaylı PRD ilk sürüm

@@ -1,0 +1,11 @@
+# Task ID: 14
+# Title: Implement Node Metrics Collection
+# Status: pending
+# Dependencies: 13
+# Priority: high
+# Description: Create a new endpoint for collecting node metrics using FastAPI. Handle incoming requests from nodes and store their metrics in PostgreSQL.
+# Details:
+Use the FastAPI framework to create a new endpoint for collecting node metrics. Implement authentication and authorization mechanisms to ensure that only authorized nodes can send metrics to the system.
+
+# Test Strategy:
+Verify that nodes can send metrics successfully and they are stored correctly in PostgreSQL.
